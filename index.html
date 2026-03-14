@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Guide to Network Switching</title>
+    
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            /* Color Palette */
+            --primary-color: #0d47a1;
+            --secondary-color: #1976d2;
+            --accent-color: #e3f2fd;
+            --text-main: #2c3e50;
+            --text-muted: #546e7a;
+            --bg-body: #f4f7f6;
+            --bg-surface: #ffffff;
+            --border-color: #cfd8dc;
+            
+            /* Typography */
+            /* Using system fonts to remain 100% standalone without external dependencies */
+            --font-main: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-heading: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+            
+            /* Spacing & Layout */
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+            --container-width: 800px;
+            --border-radius: 8px;
+        }
+
+        /* Basic Reset */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            color: var(--text-main);
+            background-color: var(--bg-body);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        /* ==========================================================================
+           LAYOUT & TYPOGRAPHY
+           ========================================================================== */
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        /* Reading Progress Bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), #42a5f5);
+            z-index: 1000;
+            transition: width 0.1s ease-out;
+        }
+
+        /* Header / Hero Section */
+        header {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            padding: var(--spacing-xl) 0;
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: var(--spacing-sm);
+            font-family: var(--font-heading);
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Headings */
+        h2 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-top: var(--spacing-xl);
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            color: var(--secondary-color);
+            margin-top: var(--spacing-lg);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        /* Paragraphs & Lists */
+        p {
+            margin-bottom: var(--spacing-md);
+        }
+
+        ul, ol {
+            margin-bottom: var(--spacing-md);
+            padding-left: var(--spacing-lg);
+        }
+
+        li {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        /* ==========================================================================
+           COMPONENTS (Cards, Tables, Callouts)
+           ========================================================================== */
+        
+        /* Information Cards */
+        .card {
+            background-color: var(--bg-surface);
+            border-left: 5px solid var(--secondary-color);
+            padding: var(--spacing-md) var(--spacing-lg);
+            margin: var(--spacing-lg) 0;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .card h4 {
+            color: var(--secondary-color);
+            margin-bottom: var(--spacing-sm);
+            font-size: 1.1rem;
+        }
+
+        /* Special Callout for "Important Question" */
+        .callout {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: var(--spacing-md) var(--spacing-lg);
+            margin: var(--spacing-lg) 0;
+            border-radius: 4px;
+        }
+        
+        .callout h4 {
+            color: #856404;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        /* Table Styling */
+        .table-responsive {
+            overflow-x: auto;
+            margin: var(--spacing-md) 0 var(--spacing-lg) 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--bg-surface);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: var(--accent-color);
+            transition: background-color 0.2s ease;
+        }
+
+        /* Monospace formatting for technical terms */
+        code {
+            font-family: var(--font-mono);
+            background-color: #eceff1;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #c62828;
+            font-size: 0.9em;
+        }
+
+        /* ==========================================================================
+           ANIMATIONS & INTERACTIONS
+           ========================================================================== */
+        
+        /* Elements to be animated on scroll */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            will-change: opacity, transform;
+        }
+
+        /* Class added via JavaScript when element is in viewport */
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==========================================================================
+           FOOTER
+           ========================================================================== */
+        footer {
+            /* Per requirements: Using Britannia font */
+            font-family: "Britannia", "Times New Roman", serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            text-align: center;
+            padding: var(--spacing-lg) var(--spacing-md);
+            margin-top: var(--spacing-xl);
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive Design Adjustments */
+        @media (max-width: 600px) {
+            header h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            h3 { font-size: 1.2rem; }
+            .card { padding: var(--spacing-md); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Reading Progress Bar -->
+    <div id="progress-bar"></div>
+
+    <header>
+        <div class="container">
+            <h1>Understanding Network Switching</h1>
+            <p>A complete guide to Layer 2, Layer 3, and Multilayer Switching</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- SECTION: What is Switching? -->
+        <article class="animate-on-scroll">
+            <h2>What is Switching?</h2>
+            <p>First, let us understand the definition of switching.</p>
+            <p>Switching means moving data from one place to another.</p>
+            <p>You can write the definition like this:</p>
+            
+            <div class="card">
+                <p><strong>Switching is the process in which data is switched or transmitted from a source device to a destination device.</strong></p>
+            </div>
+            
+            <p>Here the words <strong>switch</strong> and <strong>transmit</strong> mean almost the same thing. Both indicate that data is being forwarded from one device to another.</p>
+
+            <h3>Simple Meaning of Switch</h3>
+            <p>The word switch means to move something from one place to another.</p>
+            <p>For example:</p>
+            <ul>
+                <li>If data arrives at one port of a device</li>
+                <li>The device sends that data out through another port</li>
+                <li>This process is called switching.</li>
+            </ul>
+
+            <div class="card">
+                <h4>Example of Switching</h4>
+                <p>Imagine a device that has two interfaces (ports).</p>
+                <ol>
+                    <li>A data frame arrives at <code>Interface 1</code>.</li>
+                    <li>The device processes the frame.</li>
+                    <li>The device sends the frame out through <code>Interface 2</code>.</li>
+                </ol>
+                <p>Here the device has moved the data from one interface to another interface. That means the device is performing switching.</p>
+            </div>
+
+            <div class="card">
+                <h4>Example with a Switch</h4>
+                <p>Suppose a switch has multiple ports.</p>
+                <ol>
+                    <li>A data frame arrives on <code>Port 1</code>.</li>
+                    <li>The switch checks where the destination device is.</li>
+                    <li>The switch forwards the frame through another port.</li>
+                </ol>
+                <p>This is called switching.</p>
+            </div>
+
+            <div class="card">
+                <h4>Example with a Router</h4>
+                <p>Routers also perform switching. Example:</p>
+                <ol>
+                    <li>A packet arrives at <code>Router Interface 1</code>.</li>
+                    <li>The router checks the destination.</li>
+                    <li>The router forwards the packet through another interface.</li>
+                </ol>
+                <p>So the router is also performing switching.</p>
+            </div>
+
+            <p><strong>In simple words:</strong></p>
+            <ul>
+                <li><strong>Switch</strong> &rarr; performs switching</li>
+                <li><strong>Router</strong> &rarr; also performs switching</li>
+            </ul>
+            <p>The difference is how they decide where to send the data.</p>
+        </article>
+
+        <!-- SECTION: Types of Switching -->
+        <article class="animate-on-scroll">
+            <h2>Types of Switching</h2>
+            <p>Switching is mainly divided into three types:</p>
+            <ol>
+                <li>Layer 2 Switching</li>
+                <li>Layer 3 Switching</li>
+                <li>Multilayer Switching</li>
+            </ol>
+
+            <h3>1. Layer 2 Switching</h3>
+            <p><strong>Definition:</strong> Layer 2 switching is the process in which data is transmitted from source to destination based on the Layer 2 address.</p>
+            <p>The Layer 2 address is the <strong>MAC address</strong>.</p>
+            
+            <h4>Explanation</h4>
+            <p>When a Layer 2 switch receives a frame:</p>
+            <ul>
+                <li>The switch checks the MAC address.</li>
+                <li>Based on the MAC address, it decides which port should forward the frame.</li>
+            </ul>
+            
+            <div class="card">
+                <h4>Example:</h4>
+                <ul>
+                    <li>A frame arrives at <code>Port 1</code></li>
+                    <li>The switch checks the destination MAC address</li>
+                    <li>The switch forwards the frame to <code>Port 3</code></li>
+                </ul>
+                <p>This is Layer 2 switching.</p>
+            </div>
+            <p><strong>Key Point:</strong> Layer 2 switching uses MAC Address.</p>
+
+            <h3>2. Layer 3 Switching</h3>
+            <p><strong>Definition:</strong> Layer 3 switching is the process in which data is transmitted from source to destination based on the Layer 3 address.</p>
+            <p>The Layer 3 address is the <strong>IP address</strong>.</p>
+
+            <div class="card">
+                <h4>Example</h4>
+                <p>Routers perform Layer 3 switching. Steps:</p>
+                <ol>
+                    <li>A packet arrives at a router interface.</li>
+                    <li>The router checks the destination IP address.</li>
+                    <li>The router decides the next hop.</li>
+                    <li>The router forwards the packet through another interface.</li>
+                </ol>
+                <p>Here the router is switching data based on the IP address. So this is called Layer 3 switching.</p>
+            </div>
+            
+            <p><strong>Important Point:</strong> Even modern switches can perform Layer 3 switching, but this will be discussed later when studying Multilayer switching.</p>
+
+            <h3>3. Multilayer Switching</h3>
+            <p>Multilayer switching is more advanced.</p>
+            <p><strong>Definition:</strong> Multilayer switching is switching that can also use Layer 4 information to forward data.</p>
+            <p>Layer 4 uses <strong>Port numbers</strong>.</p>
+            
+            <ul>
+                <li><code>Port 80</code> &rarr; HTTP</li>
+                <li><code>Port 443</code> &rarr; HTTPS</li>
+                <li><code>Port 21</code> &rarr; FTP</li>
+            </ul>
+
+            <p>In multilayer switching:</p>
+            <ul>
+                <li>The device can examine the port number</li>
+                <li>Based on that information it can switch the data</li>
+            </ul>
+
+            <div class="card">
+                <h4>Example process:</h4>
+                <ol>
+                    <li>Frame arrives at an interface.</li>
+                    <li>The device checks the Layer 4 port number.</li>
+                    <li>Based on the port number it forwards the data.</li>
+                </ol>
+                <p>This type of switching is called Multilayer switching.</p>
+            </div>
+        </article>
+
+        <!-- SECTION: Types of Layer 2 Switches -->
+        <article class="animate-on-scroll">
+            <h2>Types of Layer 2 Switches</h2>
+            <p>Now let us talk about switches that perform Layer 2 switching. These switches forward data based on Layer 2 addresses.</p>
+            <p>Main types include:</p>
+            <ul>
+                <li>Ethernet Switch</li>
+                <li>Frame Relay Switch</li>
+                <li>ATM Switch</li>
+            </ul>
+
+            <h3>1. Ethernet Switch</h3>
+            <p>An Ethernet switch forwards data using the MAC address. MAC address is the Layer 2 address. So Ethernet switches perform Layer 2 switching.</p>
+
+            <h3>2. Frame Relay Switch</h3>
+            <p>Earlier networks used Frame Relay switches. Frame Relay switches also perform Layer 2 switching.</p>
+            <p>But instead of MAC addresses, they use a different Layer 2 address called:</p>
+            <p><strong>DLCI (Data Link Connection Identifier)</strong></p>
+            <p>So Frame Relay switches forward data using DLCI addresses. Frame Relay was part of older WAN technologies and was taught in CCNA earlier.</p>
+            <p><strong>However:</strong> Frame Relay technology is not commonly used today. It has mostly been replaced by MPLS.</p>
+
+            <h3>3. ATM Switch</h3>
+            <p>Another older technology was ATM (Asynchronous Transfer Mode). ATM switches also performed Layer 2 switching using their own addressing system.</p>
+            <p><strong>But today:</strong></p>
+            <ul>
+                <li>ATM is not used anymore</li>
+                <li>Frame Relay is also obsolete</li>
+            </ul>
+
+            <div class="card">
+                <h4>Modern Networks</h4>
+                <p>Today most networks use:</p>
+                <ul>
+                    <li>Ethernet switches</li>
+                    <li>IP routing</li>
+                    <li>MPLS for service provider networks</li>
+                </ul>
+                <p>So in this course or discussion, we will mainly focus on <strong>Ethernet Switch</strong>.</p>
+            </div>
+        </article>
+
+        <!-- SECTION: Ethernet Switch & Process -->
+        <article class="animate-on-scroll">
+            <h2>Ethernet Switch</h2>
+            <p>Now we will understand how an Ethernet switch works.</p>
+            <p>Imagine a simple network. There is:</p>
+            <ul>
+                <li>One Ethernet switch</li>
+                <li>Two end users connected to it</li>
+            </ul>
+            <p>If one user sends data to another user:</p>
+            <ol>
+                <li>The frame arrives at the switch port.</li>
+                <li>The switch processes the frame.</li>
+                <li>The switch forwards the frame to the correct port.</li>
+            </ol>
+            <p>To understand this properly we need to study the process of an Ethernet switch.</p>
+
+            <h3>Process of an Ethernet Switch</h3>
+            <p>When a switch receives a data frame, it performs three main tasks:</p>
+            <ol>
+                <li>Address Learning</li>
+                <li>Filtering and Forwarding Decision</li>
+                <li>Loop Avoidance</li>
+            </ol>
+            <p>These are the three major processes performed by a switch.</p>
+            
+            <h3>Example Network</h3>
+            <p>Suppose we have one Layer 2 Ethernet switch and three users connected to the switch.</p>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Port</th>
+                            <th>Connected Device</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Port 0/1</td><td>User A</td></tr>
+                        <tr><td>Port 0/2</td><td>User B</td></tr>
+                        <tr><td>Port 0/3</td><td>User C</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>Each device has its own MAC address. Example:</p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Device</th>
+                            <th>MAC Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>User A</td><td><code>0A</code></td></tr>
+                        <tr><td>User B</td><td><code>0B</code></td></tr>
+                        <tr><td>User C</td><td><code>0C</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>Each device also has an IP address. Example:</p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Device</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>User A</td><td><code>10.1.1.1</code></td></tr>
+                        <tr><td>User B</td><td><code>10.1.1.2</code></td></tr>
+                        <tr><td>User C</td><td><code>10.1.1.3</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>ARP Table</h3>
+            <p>Every computer maintains an ARP table. The ARP table stores the mapping between: <strong>IP Address &rarr; MAC Address</strong></p>
+            
+            <p>For example:</p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>MAC Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>10.1.1.2</code></td><td><code>0B</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Entries in the ARP table are stored for about 4 hours.</p>
+
+            <div class="callout">
+                <h4>Important Question</h4>
+                <p>Someone might ask: <em>If Layer 2 switching uses MAC addresses, why do we need IP addresses?</em></p>
+                <p><strong>Answer:</strong> Layer 2 switches do not check IP addresses. They only check MAC addresses. IP addresses are mainly used for routing (Layer 3).</p>
+            </div>
+
+            <h3>CAM Table in Switch</h3>
+            <p>A switch maintains a special table called <strong>CAM Table</strong>.</p>
+            <p>CAM stands for: <strong>Content Addressable Memory</strong>.</p>
+            <p>The CAM table is also called: <strong>MAC Address Table</strong>.</p>
+
+            <h4>Information Stored in CAM Table</h4>
+            <p>The CAM table stores the following information:</p>
+
+            <ol>
+                <li><strong>Port Number:</strong> The port on which the MAC address was learned. <br>(Example: <code>MAC 0A &rarr; Port 0/1</code>)</li>
+                <li><strong>MAC Address:</strong> The MAC address of the connected device.</li>
+                <li><strong>Type Field:</strong> This shows how the MAC address was learned: Static or Dynamic.</li>
+                <li><strong>VLAN ID:</strong> The VLAN number associated with that MAC address.</li>
+                <li><strong>Aging Time:</strong> This shows how long the MAC address entry will remain in the table. After the aging time expires, the entry will be removed.</li>
+            </ol>
+
+            <p>In summary, a CAM table entry contains:</p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Port Number</strong></td><td>Interface where device is connected</td></tr>
+                        <tr><td><strong>MAC Address</strong></td><td>Device MAC address</td></tr>
+                        <tr><td><strong>Type</strong></td><td>Static or Dynamic</td></tr>
+                        <tr><td><strong>VLAN ID</strong></td><td>VLAN number</td></tr>
+                        <tr><td><strong>Aging Time</strong></td><td>How long entry is stored</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </main>
+
+    <!-- Required Footer styling with Britannia font -->
+    <footer>
+        <p>The article is written by Ravi.</p>
+    </footer>
+
+    <!-- ==========================================================================
+         JAVASCRIPT LOGIC
+         ========================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            /* 1. Reading Progress Bar Implementation */
+            const progressBar = document.getElementById('progress-bar');
+            
+            window.addEventListener('scroll', () => {
+                // Calculate scroll distance
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                // Calculate total scrollable height
+                const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                // Update progress bar width
+                const scrollPercentage = (scrollTop / scrollHeight) * 100;
+                progressBar.style.width = scrollPercentage + '%';
+            });
+
+            /* 2. Intersection Observer for Scroll Animations */
+            // Select all elements that should animate on scroll
+            const animatedElements = document.querySelectorAll('.animate-on-scroll');
+
+            // Set up Observer options
+            const observerOptions = {
+                root: null, // use viewport
+                rootMargin: '0px',
+                threshold: 0.15 // trigger when 15% of the element is visible
+            };
+
+            // Create observer instance
+            const scrollObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Add class to trigger CSS transition
+                        entry.target.classList.add('visible');
+                        // Optional: Unobserve after animation is applied to run it only once
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // Attach observer to elements
+            animatedElements.forEach(el => {
+                scrollObserver.observe(el);
+            });
+            
+        });
+    </script>
+</body>
+</html>
